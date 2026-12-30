@@ -1,0 +1,7 @@
+{
+  "name": "local.webagy.companion",
+  "description": "WebAGY local usage display and optional conversation pairing",
+  "path": "WebAGY.Native.exe",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://lnljodmjeadbmcjnfohncfmhbmeimgjg/"]
+}

@@ -1,0 +1,197 @@
+// Offline-only WebView2 fixtures for the exact packaged sidebar parser and observer.
+export async function chatFixture({check,wait,html,hide}){
+  await import("./chat-dom.js");
+  const origin="https://gemini.google.com";
+  const key="local_12345678",other="local_87654321";
+  const here=origin+"/app/"+key;
+  const id="entry_"+"m".repeat(24),fake="entry_"+"z".repeat(24);
+  const row=(key,title,more="")=>'<a class="conversation" '+more+' href="/app/'+key+'?hl=zh-CN"><span class="conversation-title">'+title+'</span><button>菜单</button></a>';
+  const side=(text="",id1=key,second=true)=>'<aside><conversations-list>'+row(id1,text||"实验计算","aria-current=page")+
+    (second?row(other,"另一个工作"):"")+'<a href="/app/hidden_1111" hidden>hidden</a></conversations-list></aside>';
+  const body='<main><user-query><code>'+fake+'</code></user-query><model-response><message-content>'+
+    '<p>PRIVATE TEXT</p><code>entry_short</code><code>Q'+fake+'</code><code>'+fake+'0</code>'+
+    '<table><tr><td><code>'+id.slice(0,11)+'<wbr>'+id.slice(11)+'</code></td></tr></table>'+
+    '<nav>'+row("hijack_01234","bad")+'</nav><code hidden>'+fake+'</code></message-content></model-response></main>';
+  const read=(raw=here)=>globalThis.WebAGYSidebar.read(document,raw);
+  hide(false);html(side()+body);
+  const snapshot=read();
+  check(snapshot?.items.length===2&&snapshot.items[0][1]==="实验计算"&&snapshot.receipts.length===1&&snapshot.receipts[0]===id,
+    "Visible sidebar titles and strict model operation receipts only");
+  check(!JSON.stringify(snapshot).includes("PRIVATE")&&!JSON.stringify(snapshot).includes("菜单")&&!JSON.stringify(snapshot).includes(fake),
+    "No user text, hidden receipt, menu label or unscoped chat link");
+  check(!read(origin+"/usage")&&!read("https://example.invalid/app/"+key)&&!read(here+"?authuser=2"),"Untrusted surfaces and ambiguous account query rejected");
+  check(!read(origin+"/app/"+other),"Mismatched selected conversation cannot take another tab's results");
+  html(side().replace("<aside>","<aside hidden>")+body);
+  check(read()===null,"Collapsed sidebar never supplies an empty list");
+  html(side().replace("<aside>","<aside aria-busy=true>")+body);
+  check(read()===null,"Loading sidebar does not authorize replacement");
+  html('<aside><div class="empty-conversations">暂无对话</div></aside>');
+  check(read(origin+"/app")?.items.length===0&&!read(),"Only empty navigation on a non-conversation page clears the final row");
+  html('<aside></aside>');
+  check(!read(origin+"/app"),"A missing list never deletes history");
+  html(side()+body);
+  hide(true);
+  check(!read(),"Hidden or background chats produce no snapshots");
+  hide(false);
+  const wa="wa_"+"0".repeat(20);
+  html('<main><mat-sidenav><div class="conversation-list"><div class="conversation selected" role="link"><span class="conversation-title">已完成项目核对</span></div></div></mat-sidenav></main>'+body);
+  check(read()?.partial&&read().items[0][1]==="已完成项目核对"&&read().items[0][0]===key,"Selected row without href uses only the visible current URL and never prunes");
+  html('<main><aside>'+row(key,"同名")+row(other,"同名")+'</aside></main>'+body+'<model-response><message-content><pre><code>'+wa+'</code></pre></message-content><message-content><code>'+wa+'</code></message-content></model-response>');
+  const grouped=read();
+  check(!grouped?.partial&&grouped.items.length===2&&JSON.stringify(grouped.turns)==="[[0],[1]]"&&grouped.receipts[1]===wa,"Nested sidebar plus same titles and nested code retain true response boundaries");
+  html('<aside><div class="conversation"><span class="conversation-title">无选中标记</span></div></aside>'+body);
+  check(!read()&&WebAGYSidebar.reason()==="no-link","Unmarked title cannot impersonate a saved conversation");
+  html('<nav><a class="conversation" href="/app/'+key+'"><span>中文</span><button>操作</button></a></nav>'+body);
+  check(read()?.items[0][1]==="中文","Conversation links ignore menu labels without stable CSS title hooks");
+  html(side()+'<main><div class="conversation-container"><user-query><div class="query-text">检查两组数据<button>编辑</button><span hidden>draft</span></div></user-query><model-response><p>已核对 '+wa+'。</p></model-response></div><div class="conversation-container"><user-query>password=synthetic</user-query><model-response><code>'+id+'</code></model-response></div><user-query>未发送</user-query><textarea>draft</textarea></main>');
+  const details=WebAGYSidebar.read(document,here,true);
+  check(read().questions===undefined&&!JSON.stringify(read()).includes("检查两组"),"Prompt text is opt-in");
+  check(details.questions[0]==="检查两组数据"&&details.questions[1]===""&&details.receipts[0]===wa&&!JSON.stringify(details).includes("draft"),"Prompt matches only the paired visible response and skips hidden, draft and sensitive text");
+  html(side()+'<main><user-query>不相邻的问题</user-query><div>other</div><model-response><p>'+id+'</p></model-response></main>');
+  check(!WebAGYSidebar.read(document,here,true).questions,"Ambiguous questions are omitted even when opt-in is on");
+  html(side()+body);
+  const first="WAG-"+"1".repeat(20)+":/",second="WAG-"+"2".repeat(20)+":/",mark="wgt_"+"1".repeat(20);
+  const prompt='<main><div class="conversation-container"><user-query><div class="query-text">使用 '+first+' 只查合成数据</div></user-query><model-response><p>完成，'+second+'</p></model-response></div></main>';
+  html(side()+prompt);
+  const taskFrame=(text=false)=>WebAGYSidebar.read(document,here,text,true);
+  check(!read().receipts.length&&!read().questions,"A task path is inert by default");
+  check(taskFrame().receipts.join()===mark&&!taskFrame().questions&&!JSON.stringify(taskFrame()).includes("合成"),"Only the sent alias is reported without any prompt text or model marker");
+  check(taskFrame(true).questions[0]==="使用 [任务路径]/ 只查合成数据","Task path redacted before optional excerpt");
+  html(side()+prompt.replace("完成，",wa+"，"));
+  check(taskFrame().turns.length===1&&taskFrame().turns[0].length===2&&taskFrame().receipts[0]===wa,"One response pairs a visible receipt with its sent task alias");
+  html(side()+'<main><user-query><p>'+first+' 和 '+second+'</p></user-query><user-query><button>'+first+'</button><a href="#">'+second+'</a><span hidden>'+second+'</span></user-query><user-query><form>'+first+'</form></user-query><div contenteditable=true>'+second+'</div><user-query><textarea>'+first+'</textarea></user-query><user-query hidden>'+second+'</user-query><model-response><code>'+second+'</code></model-response></main>');
+  check(!taskFrame().receipts.length,"Skip multiple task paths, secret fields, drafts, links, hidden controls and assistant quotes");
+  html(side()+'<main><user-query><p>执行 '+first+'shared/</p></user-query></main>');
+  check(taskFrame().receipts.join()===mark,"User message alone can bind a task before a response exists");
+  html(side()+prompt.replace(first,first.slice(0,9)+"<wbr><b>"+first.slice(9,18)+"</b>"+first.slice(18)).replace('使用 ','<span class="cdk-visually-hidden">你说</span>使用 '));
+  check(taskFrame(true).receipts.join()===mark&&taskFrame(true).questions.join()==="使用 [任务路径]/ 只查合成数据","Handle split task markers and ignore screen-reader duplication");
+  html(prompt.replace("完成，",wa+"，"));
+  check(taskFrame().partial&&taskFrame().items===null&&taskFrame().receipts.join()===mark&&!read(),"Collapsed navigation can bind only a visible task path and cannot prune or cite a reply");
+  html(side("wrong",other,false)+prompt);
+  check(!taskFrame()&&WebAGYSidebar.reason()==="switching","Task-only fallback rejects an explicitly different selected conversation");
+  html(side().replace("<aside>","<aside aria-busy=true>")+prompt);
+  check(!taskFrame(),"Loading navigation cannot transfer a task to a transient route");
+  // Fresh WebAGY prompts can be observed without editing the page or a request marker.
+  const observe=()=>WebAGYSidebar.watchTurns();
+  html(side()+'<main><textarea>@WebAGY draft</textarea></main>');
+  const watcher=observe(),startTime=Date.now();
+  const sample=(n,route=here)=>watcher.sample(document,route,startTime+n);
+  check(!sample(0),"Drafts and first paint never start a live turn");
+  const append=(raw)=>document.querySelector("main").insertAdjacentHTML("beforeend",raw);
+  const ask=text=>'<user-query><div class="query-text">'+text+'</div></user-query>';
+  const generating='<model-response aria-busy="true"><p>private answer</p></model-response>';
+  append(ask("无关的普通聊天")+generating);
+  check(!sample(20),"No unrelated sent question is emitted");
+  append(ask("@WebAGY 请在模型目录跑 pytest")+generating);
+  const life=sample(30),emitted=WebAGYSidebar.read(document,here,true,false,true);
+  watcher.attach(emitted,life);
+  check(life&&life.start===startTime+30&&life.text.includes("pytest")&&!life.end&&
+    !emitted.receipts.length&&emitted.observation===life&&!JSON.stringify(emitted).includes("private answer"),
+    "New WebAGY query opens without task alias or printed receipt");
+  check(sample(44).nonce===life.nonce&&sample(100).edge===life.edge,"Stable turn identity during streaming");
+  const reply=document.querySelector("model-response:last-child");
+  reply.innerHTML='<p><span>'+wa.slice(0,11)+'</span><strong>'+wa.slice(11)+'</strong></p><button aria-label="复制">OK</button>';
+  reply.removeAttribute("aria-busy");
+  const complete=sample(144),upgraded=WebAGYSidebar.read(document,here,true,false,true);
+  watcher.attach(upgraded,complete);
+  check(complete?.end&&complete.nonce===life.nonce&&complete.anchor===0&&upgraded.receipts[0]===wa,
+    "Late split receipt upgrades only its paired live question");
+  check(!observe().sample(document,here),"History on reload cannot fabricate a live question");
+  check(!sample(170,origin+"/app/"+other),"Switching saved routes drops the previous live turn");
+  const fresh=observe();
+  html('<main></main>');fresh.sample(document,origin+"/app",startTime);
+  append(ask('请用 npm 构建 <button class="app-chip">WebAGY</button>')+generating);
+  fresh.sample(document,origin+"/app",startTime+40);
+  const spa=fresh.sample(document,here,startTime+700);
+  check(spa?.start===startTime+40&&spa.text==="请用 npm 构建","SPA first message observes the actual sent bubble before its saved URL");
+  const hidden=WebAGYSidebar.read(document,here,true,false,true);
+  fresh.attach(hidden,spa);
+  check(hidden?.items===null&&hidden.partial&&hidden.observation===spa,"A live observation with a collapsed rail cannot replace any lists");
+  append(ask("@WebAGY password=synthetic")+generating);
+  check(!fresh.sample(document,here,startTime+800),"A sensitive WebAGY question is withheld");
+  append(ask("@WebAGY 旧历史")+'<model-response><button aria-label="Copy">copy</button></model-response>');
+  check(!fresh.sample(document,here,startTime+880),"Appending a completed history entry is not a new turn");
+  const continuing=observe();
+  html(side()+"<main></main>");continuing.sample(document,here,startTime);
+  append(ask("请用 WebAGY 检查 clock.py")+generating);
+  const tagged=continuing.sample(document,here,startTime+100);
+  check(!!tagged&&continuing.sample(document,here,startTime+12400).edge===startTime+12400,
+    "Explicit ordinary invocation without an at-sign remains live during a long check");
+  append(ask("现在再跑一次 pytest 吧。")+generating);
+  const toolReply=document.querySelector("model-response:last-child");
+  toolReply.innerHTML='<div class="markdown"><a class="tool-name">WebAGY</a></div>';
+  check(!continuing.sample(document,here,startTime+13000),"An answer link or a mere reference cannot nominate an unrelated prompt");
+  toolReply.innerHTML='<div data-test-id="tool-name">WebAGY</div><p>unrelated generated text</p>';
+  const followUp=continuing.sample(document,here,startTime+13080);
+  check(followUp?.text==="现在再跑一次 pytest 吧。"&&followUp.nonce!==tagged.nonce&&
+    followUp.start===startTime+13000,"Visible WebAGY tool chip identifies a follow-up without a mention or receipt");
+  toolReply.removeAttribute("aria-busy");
+  check(!continuing.sample(document,here,startTime+13200).end,"A transient missing progress signal does not close a live request");
+  toolReply.setAttribute("aria-busy","true");
+  continuing.sample(document,here,startTime+14300);
+  continuing.suspend(startTime+14500);
+  toolReply.removeAttribute("aria-busy");toolReply.innerHTML='<button aria-label="Copy">copy</button>';
+  const resumed=continuing.sample(document,here,startTime+240000);
+  check(resumed.end&&resumed.edge<=startTime+39500,"Returning after a hidden tab finished does not claim the entire hidden interval");
+  html(side()+body);
+  const frames=[],listeners=new Set();
+  globalThis.fixtureURL=here;
+  globalThis.fixtureChrome={runtime:{id:"test",onMessage:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)},
+    sendMessage:async msg=>{frames.push(structuredClone(msg));return {ok:true};}}};
+  await import("./chat-reader.mjs");
+  await wait(1100);
+  check(frames.length===1&&frames[0].receipts[0]===id,"Passive reader emits one stable list");
+  const bubble='<main><div class="conversation-container"><user-query><span class="query-text">核对离线测试</span></user-query><model-response><p>'+wa+'</p></model-response></div></main>';
+  html(side()+bubble);
+  for(const fn of listeners)fn("sync-questions-on",{id:"test"});
+  await wait(1250);
+  check(frames.at(-1).questions?.[0]==="核对离线测试","Active prompt opt-in sends only the matching question");
+  for(const fn of listeners)fn("sync-questions-off",{id:"test"});
+  await wait(1250);
+  check(!("questions" in frames.at(-1))&&frames.at(-1).receipts[0]===wa,"Toggling off removes question but keeps receipt stream active");
+  html(side()+prompt);
+  for(const fn of listeners)fn("sync-tasks-on",{id:"test"});
+  await wait(1250);
+  check(frames.at(-1).receipts?.join()===mark&&!frames.at(-1).questions,"Toggle marker recognition without enabling questions");
+  for(const fn of listeners)fn("sync-tasks-off",{id:"test"});
+  await wait(1250);
+  check(!frames.at(-1).receipts?.length,"Task marker switch off stops recognition immediately");
+  const beforeRename=frames.length;
+  html(side("改名",key,false)+body);await wait(1450);
+  check(frames.length===beforeRename+1&&frames.at(-1).items.length===1&&frames.at(-1).items[0][1]==="改名","Removing a sidebar item replaces the local list with the remaining title");
+  html(side().replace("<aside>","<aside hidden>")+body);await wait(1900);
+  check(frames.at(-1).action==="mirror-missing"&&!frames.at(-1).items,"Loss of visibility sends a status only");
+  const request=(active,options={})=>new Promise(resolve=>[...listeners][0]({action:"sidebar-read",slot:"default",active,tasks:true,questions:true,...options},{id:"test"},resolve));
+  html(side()+prompt);
+  const rn=frames.length,answer=await request(key);
+  check(answer.packet?.receipts[0]===mark&&answer.packet.questions[0].includes("合成数据")&&frames.length===rn,"Document-addressed read settles without a competing unsolicited frame");
+  check((await request(other)).error==="switching","A direct snapshot is refused when its requested route is stale");
+  const pending=request(key);hide(true);
+  check((await pending).error==="waiting","Switching tabs resolves the pending read explicitly");
+  hide(false);
+  const before=frames.length;
+  hide(true);html(side()+body);await wait(700);
+  check(frames.length===before,"Background chat changes stay local to the page");
+  hide(false);
+  html(side()+"<main></main>");
+  const warm=await request(key,{automatic:true,tasks:false});
+  check(!warm.packet?.observation,"A new document starts with a baseline only");
+  append(ask("@WebAGY 看看 clock.py 的单位")+generating);
+  await wait(930);
+  const activePrompt=frames.at(-1);
+  check(!!activePrompt.observation&&!activePrompt.observation.end&&activePrompt.receipts.length===0,
+    "The running reader submits a prompt even with no reply identifier");
+  const answerNode=document.querySelector("model-response:last-child");
+  answerNode.removeAttribute("aria-busy");
+  answerNode.innerHTML='<p>答案只保留在页面里</p><button aria-label="Copy">copy</button>';
+  await wait(910);
+  const lastFrame=frames.at(-1);
+  check(lastFrame.observation?.end&&lastFrame.observation.nonce===activePrompt.observation.nonce&&
+    !JSON.stringify(lastFrame).includes("答案只保留"),"Completed observation carries the same nonce and no answer text");
+  for(const fn of listeners)fn("sync-auto-off",{id:"test"});
+  append(ask("@WebAGY 看看 private.ts")+generating);
+  await wait(1220);
+  check(!frames.at(-1).observation&&!JSON.stringify(frames).includes("private.ts"),"Disabling natural match stops the observer without stopping receipt sync");
+  for(const fn of listeners)fn("end-mirror",{id:"test"});
+  check(!listeners.size&&!globalThis.webagyChatReader,"Disabling mirror releases all observers");
+}

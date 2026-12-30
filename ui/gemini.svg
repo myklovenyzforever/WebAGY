@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <defs>
+  <path id="g" d="M49.1 2Q50-1 50.9 2C56.4 28.8 71.2 43.6 98 49.1Q101 50 98 50.9C71.2 56.4 56.4 71.2 50.9 98Q50 101 49.1 98C43.6 71.2 28.8 56.4 2 50.9Q-1 50 2 49.1C28.8 43.6 43.6 28.8 49.1 2Z"/>
+  <radialGradient id="t" cx=".38" cy=".08" r=".48"><stop stop-color="#ff5546"/><stop offset=".6" stop-color="#ff705d" stop-opacity=".95"/><stop offset="1" stop-color="#ff8475" stop-opacity="0"/></radialGradient>
+  <radialGradient id="b" cx=".34" cy=".95" r=".56"><stop stop-color="#34a853"/><stop offset=".53" stop-color="#3dbd78"/><stop offset="1" stop-color="#41be85" stop-opacity="0"/></radialGradient>
+  <radialGradient id="l" cx=".075" cy=".52" r=".45"><stop stop-color="#fbbc04"/><stop offset=".48" stop-color="#ffcf33"/><stop offset="1" stop-color="#ffda47" stop-opacity="0"/></radialGradient>
+  <radialGradient id="r" cx=".87" cy=".51" r=".51"><stop stop-color="#3185ff"/><stop offset=".55" stop-color="#548ff9" stop-opacity=".91"/><stop offset="1" stop-color="#5a8dfb" stop-opacity="0"/></radialGradient>
+ </defs>
+ <use href="#g" fill="#518bff"/><use href="#g" fill="url(#t)"/><use href="#g" fill="url(#b)"/><use href="#g" fill="url(#l)"/><use href="#g" fill="url(#r)"/>
+</svg>

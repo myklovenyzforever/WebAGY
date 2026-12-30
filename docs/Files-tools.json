@@ -1,0 +1,505 @@
+[
+  {
+    "name": "list_drives",
+    "title": "查看已授权的本机磁盘",
+    "description": "List desktop-authorized local drives and their read or write mode. Omit work_ref for all-chats access. Does not scan files.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "title": "drivesArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看已授权的本机磁盘",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list_directory",
+    "title": "浏览本机目录",
+    "description": "Read one page of names, sizes and modified times under a directory. Start at a drive root like D:/.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "foldersArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "浏览本机目录",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "find_files",
+    "title": "按名称查找文件或文件夹",
+    "description": "Search names below one local directory. A literal query needs at least two characters. Narrow the root if partial.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "query"
+      ],
+      "title": "findArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "按名称查找文件或文件夹",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "file_info",
+    "title": "核对磁盘文件版本",
+    "description": "Read a content version, file type and size. Use the version when changing or moving this file.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "infoArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "核对磁盘文件版本",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "read_disk_file",
+    "title": "读取磁盘文件",
+    "description": "Read ordinary text, or extract PDF, DOCX, PPTX or XLSX text. Supply previous version to page by character offset.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "version": {
+          "default": "",
+          "title": "Version",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "read_disk_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "读取磁盘文件",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "create_folder",
+    "title": "新建本机文件夹",
+    "description": "Create one new folder below an existing directory. Never replaces an existing item.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "request_key"
+      ],
+      "title": "mkdirArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "新建本机文件夹",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "create_file",
+    "title": "新建本机文本文件",
+    "description": "Create a new UTF-8 text file on disk. Maximum 192 KiB, no overwrites or execution.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text",
+        "request_key"
+      ],
+      "title": "createArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "新建本机文本文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "write_file",
+    "title": "覆盖指定版本的本机文本文件",
+    "description": "Replace the entire content of an existing text file, preserving encoding. Maximum 192 KiB. Save a recovery copy first.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "text",
+        "request_key"
+      ],
+      "title": "writeArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "覆盖指定版本的本机文本文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "edit_text",
+    "title": "修改磁盘文件中的一段文本",
+    "description": "Replace one unique nonempty literal substring in the specified file version. Saves a local recovery copy.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "old": {
+          "title": "Old",
+          "type": "string"
+        },
+        "new": {
+          "title": "New",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "old",
+        "new",
+        "request_key"
+      ],
+      "title": "editArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "修改磁盘文件中的一段文本",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "copy_file",
+    "title": "跨目录或磁盘复制文件",
+    "description": "Copy this version to an unused full destination file path. Keep the extension. Never overwrite.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "destination": {
+          "title": "Destination",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "destination",
+        "request_key"
+      ],
+      "title": "copyArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "跨目录或磁盘复制文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "move_file",
+    "title": "移动或重命名文件",
+    "description": "Move or rename one versioned file, including across authorized drives. Keep its extension. Destination must not exist.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "destination": {
+          "title": "Destination",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "destination",
+        "request_key"
+      ],
+      "title": "moveArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "移动或重命名文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "trash_file",
+    "title": "移除文件并保留加密恢复副本",
+    "description": "Remove a single file after creating a recovery copy in WebAGY. Only for explicit user requests, never recursive.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "request_key"
+      ],
+      "title": "trashArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "移除文件并保留加密恢复副本",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "remove_empty_folder",
+    "title": "移除空文件夹",
+    "description": "Remove one empty directory requested by the user. Never remove a drive, protected parent or a nonempty directory.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "request_key"
+      ],
+      "title": "rmdirArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "移除空文件夹",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]

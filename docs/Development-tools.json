@@ -1,0 +1,625 @@
+[
+  {
+    "name": "inspect_dev_environment",
+    "title": "查看已授权的开发环境",
+    "description": "Get installed interpreter, Git and gh versions, available science libraries, approved development drives and optional repository. No login, directory scan or project reference.",
+    "inputSchema": {
+      "properties": {
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "title": "inspect_dev_environmentArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看已授权的开发环境",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "search_disk_text",
+    "title": "搜索目录中的源码",
+    "description": "Find literal text with line numbers in one approved code directory. Filtered UTF-8 files only. Continue at next_offset.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory",
+        "query"
+      ],
+      "title": "search_disk_textArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "搜索目录中的源码",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "git_status",
+    "title": "查看 Git 工作树状态",
+    "description": "Inspect HEAD and changed source paths at an authorized repository root with local Git. Filtered files only. XY is porcelain status. No hooks or network.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "title": "git_statusArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看 Git 工作树状态",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "git_diff",
+    "title": "审查 Git 文件差异",
+    "description": "Compare one existing tracked source file to HEAD using isolated Git. Supply the root directory and a relative path. Continue at next_offset.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory",
+        "path"
+      ],
+      "title": "git_diffArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "审查 Git 文件差异",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_python_file",
+    "title": "隔离运行 Python 文件",
+    "description": "Run a relative .py file offline with the selected project Python and local imports when environment access is enabled. Ordinary script arguments only. Returns exit status and diagnostics.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "entry": {
+          "title": "Entry",
+          "type": "string"
+        },
+        "arguments": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Arguments",
+          "type": "array"
+        },
+        "science": {
+          "default": false,
+          "title": "Science",
+          "type": "boolean"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory",
+        "entry"
+      ],
+      "title": "run_python_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "隔离运行 Python 文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_node_file",
+    "title": "隔离运行 Node.js 文件",
+    "description": "Run a relative JS, CJS or MJS file offline with installed Node.js and filtered node_modules if authorized. Script arguments only. No downloads.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "entry": {
+          "title": "Entry",
+          "type": "string"
+        },
+        "arguments": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Arguments",
+          "type": "array"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory",
+        "entry"
+      ],
+      "title": "run_node_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "隔离运行 Node.js 文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_python_tests",
+    "title": "隔离运行 Python 单元测试",
+    "description": "Run unittest discovery or one relative test file against the current filtered directory. Returns test counts and bounded diagnostics. No disk changes.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "test_file": {
+          "default": "",
+          "title": "Test File",
+          "type": "string"
+        },
+        "science": {
+          "default": false,
+          "title": "Science",
+          "type": "boolean"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "title": "run_python_testsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "隔离运行 Python 单元测试",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_node_tests",
+    "title": "隔离运行 Node.js 测试",
+    "description": "Run the built-in Node.js test runner on the filtered directory or one relative test file. Returns TAP diagnostics and counts. No disk changes.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "test_file": {
+          "default": "",
+          "title": "Test File",
+          "type": "string"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "title": "run_node_testsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "隔离运行 Node.js 测试",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "apply_tested_patch",
+    "title": "测试通过后写回本机源码",
+    "description": "Validate 1-12 source edits offline before atomic publication. Prefer suite auto for project tests and builds. One exact replacement per relative path with current version. Empty version and old create a file. Existing tests locked. Reuse request_key only on identical retries. Failed edits discarded. Build outputs temporary. Local undo available.",
+    "inputSchema": {
+      "$defs": {
+        "SourceEdit": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "title": "Path",
+              "type": "string"
+            },
+            "version": {
+              "title": "Version",
+              "type": "string"
+            },
+            "old": {
+              "title": "Old",
+              "type": "string"
+            },
+            "new": {
+              "title": "New",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "version",
+            "old",
+            "new"
+          ],
+          "title": "SourceEdit",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "suite": {
+          "enum": [
+            "auto",
+            "python",
+            "node",
+            "pytest",
+            "npm_test",
+            "npm_build",
+            "npm_test_build"
+          ],
+          "title": "Suite",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "edits": {
+          "items": {
+            "$ref": "#/$defs/SourceEdit"
+          },
+          "title": "Edits",
+          "type": "array"
+        },
+        "science": {
+          "default": false,
+          "title": "Science",
+          "type": "boolean"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory",
+        "suite",
+        "request_key",
+        "edits"
+      ],
+      "title": "apply_tested_patchArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "测试通过后写回本机源码",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_development_result",
+    "title": "查询本机开发任务",
+    "description": "Read the result of a running script, test or tested patch by its returned operation_id. Wait 0-7 seconds. Never starts or repeats an operation.",
+    "inputSchema": {
+      "properties": {
+        "operation_id": {
+          "title": "Operation Id",
+          "type": "string"
+        },
+        "wait_seconds": {
+          "default": 4,
+          "title": "Wait Seconds",
+          "type": "integer"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "operation_id"
+      ],
+      "title": "get_development_resultArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查询本机开发任务",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "github_pull_request",
+    "title": "查看指定仓库的拉取请求",
+    "description": "Read change counts, state and commit for a pull request in the sole desktop-authorized GitHub.com repository via GitHub CLI.",
+    "inputSchema": {
+      "properties": {
+        "number": {
+          "title": "Number",
+          "type": "integer"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "number"
+      ],
+      "title": "github_pull_requestArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看指定仓库的拉取请求",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "github_pr_checks",
+    "title": "查看拉取请求的检查结果",
+    "description": "Count passing, failing and pending checks for a pull request in the desktop-authorized repository. No logs, comments or writes.",
+    "inputSchema": {
+      "properties": {
+        "number": {
+          "title": "Number",
+          "type": "integer"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "number"
+      ],
+      "title": "github_pr_checksArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看拉取请求的检查结果",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "github_runs",
+    "title": "查看最近的 GitHub Actions 运行",
+    "description": "List up to eight recent job runs, statuses and commit IDs for the sole authorized GitHub repository via gh. Does not trigger runs.",
+    "inputSchema": {
+      "properties": {
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "title": "github_runsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看最近的 GitHub Actions 运行",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "inspect_project_environment",
+    "title": "识别本机项目环境",
+    "description": "Check the authorized directory for a matching Conda, venv or registered Python, pytest availability, node_modules and permitted npm test/build scripts. No code execution or installation. Returns recommended suites, not private configuration.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "title": "inspect_project_environmentArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "识别本机项目环境",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_pytest",
+    "title": "运行项目 pytest",
+    "description": "Execute pytest on the filtered project or one relative test file. Uses selected local libraries and a verified offline runner when needed. No package installation or host file changes. Poll operation_id if running.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "test_file": {
+          "default": "",
+          "title": "Test File",
+          "type": "string"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "title": "run_pytestArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "运行项目 pytest",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_npm_test",
+    "title": "运行项目 npm 测试",
+    "description": "Run the existing approved npm test script in a disposable offline copy with local node_modules, limited child processes and no pre/post hooks. Returns TAP counts when available, otherwise exit status. Poll operation_id if running.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "title": "run_npm_testArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "运行项目 npm 测试",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_npm_build",
+    "title": "运行项目 npm 构建",
+    "description": "Run the approved npm run build script with local node_modules in an offline temporary copy. No pre/post hooks, downloads or host output changes. Reports exit status and temporary output counts. Poll operation_id if running.",
+    "inputSchema": {
+      "properties": {
+        "directory": {
+          "title": "Directory",
+          "type": "string"
+        },
+        "after_receipt": {
+          "type": "string",
+          "description": "Optional local history only. Previous webagy_receipt in this same reply. Omit for first call in each user turn. Show final receipt in inline code; never reuse from prior turns."
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "title": "run_npm_buildArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "运行项目 npm 构建",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  }
+]

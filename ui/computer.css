@@ -1,0 +1,45 @@
+#computer-panel{font-size:14px;overflow-wrap:anywhere;min-width:0}
+#computer-panel .pref-group h3{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#computer-panel .pref-row{gap:10px 14px;padding:11px 14px}
+#computer-panel .pref-label{flex:1 1 205px}
+#computer-panel .pref-label p{line-height:1.57;margin:3px 0 0}
+#computer-panel .btn{font-size:13px;min-height:29px;border-radius:9px;white-space:normal;max-width:100%}
+#computer-panel .btn.primary{color:white;background:#212226;border-color:#212226}
+#computer-panel .btn.primary:hover{background:#37383b}
+#computer-panel .btn:disabled{opacity:.4;cursor:default}
+#computer-panel .disk-quiet{border-color:transparent;color:#666b73;background:transparent;padding:3px 5px}
+#computer-panel .disk-quiet:hover{background:var(--soft);color:#202124}
+#computer-panel select{width:auto;min-width:112px;max-width:100%;font-size:13px;padding:6px 8px}
+.disk-head,.disk-actions,.disk-roots,.disk-event,.disk-roots span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.disk-head{font-size:15px;font-weight:500;line-height:25px}
+.disk-head .pill{font-weight:400}
+.disk-details{border-top:1px solid var(--line)}
+.disk-details summary{padding:10px 14px;cursor:pointer;color:#575b66;font-size:13px}
+.disk-mode{display:flex;background:#f1f1f2;border-radius:24px;padding:3px;gap:1px;max-width:100%;border:1px solid #e6e6e8}
+.disk-mode button{padding:5px 12px;border:0;border-radius:19px;white-space:nowrap;background:transparent;font:inherit;font-size:13px;color:var(--fg,#343439)}
+.disk-mode button[aria-pressed=true]{color:#161619;background:#fff;box-shadow:0 1px 3px #0002,0 0 0 1px #0000000b}
+.disk-mode button[aria-pressed=true][data-mode=write]{color:#9e4903}
+.disk-mode button:disabled{opacity:.52;cursor:default}
+.disk-mode button:not(:disabled):hover{background:#fff9}
+.disk-mode button:focus-visible{outline:2px solid #4785da;outline-offset:2px}
+#computer-panel .disk-actions [data-bulk]{font-size:12px}
+.disk-roots{margin:8px 0;color:#35363c;line-height:20px}
+.disk-roots span{padding:3px 9px;border-radius:8px;font-size:13px;background:#f2f3f5;font-family:Consolas,monospace}
+.disk-code,.disk-url{font-family:Consolas,monospace;overflow-wrap:anywhere;user-select:text}
+.disk-url{display:block;color:#185abc;font-size:13px;margin:2px 0 4px;user-select:all}
+.disk-code{font-size:18px;letter-spacing:2px;text-align:center;background:#f3f5f8;border-radius:8px;padding:5px 9px}
+#computer-panel #github-repo{width:100%;font:14px/1.5 Consolas,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:8px;outline-color:var(--accent)}
+#computer-panel .dev-log{margin-top:6px;max-width:100%;font-size:13px;user-select:text}
+#computer-panel .dev-log summary{cursor:pointer;color:#505762;user-select:none}
+#computer-panel .dev-log pre{margin:6px 0 0;max-height:250px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 Consolas,monospace;background:#f6f7f9;color:#202124;border-radius:10px;padding:10px;overflow:auto}
+#computer-panel .disk-consent:has(:is(#disk-dev,#disk-env):checked){background:#f4f8ff}
+#computer-panel .disk-consent:has(:is(#disk-dev,#disk-env):disabled){color:#737780}
+.disk-location{display:block;color:#383942;user-select:text;overflow-wrap:anywhere}
+.disk-foot{color:#696a74;font-size:12px;line-height:1.58;padding:8px 3px 0;margin:0}
+.disk-consent{border-top:1px solid var(--line);padding:12px 14px 2px}
+.disk-consent.disk-wide{padding-bottom:10px}.disk-wide p{font-size:12px;color:#5a5c66;margin:2px 0 0 24px;line-height:18px}
+.disk-consent label{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:20px;cursor:pointer}
+.disk-consent input{accent-color:var(--accent);margin:3px 0 0;flex:none;width:15px;height:15px}
+#computer-panel .disk-buttons{justify-content:flex-end;flex-wrap:wrap;border:0;gap:8px}
+.disk-notice:not(:empty){border:1px solid #f2d5be;border-radius:10px;background:#fff8ee;color:#844520;padding:9px 12px;font-size:13px;margin-top:14px}
+@media(max-width:740px){#computer-panel .pref-row{padding:9px 10px;gap:7px}#computer-panel .btn{font-size:12px;padding:5px 8px}.disk-consent{padding:10px}.disk-foot{font-size:11.5px}}

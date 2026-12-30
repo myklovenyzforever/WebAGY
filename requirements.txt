@@ -1,0 +1,12 @@
+# Windows x64, CPython 3.12. Versions used by the desktop and validation tools.
+packaging==26.3
+mcp==2.3.0
+pydantic==2.14.3
+starlette==1.10.0
+uvicorn==0.54.0
+httpx2==2.16.2
+PyJWT==2.15.1
+cryptography==50.0.2
+pypdf==6.19.0
+python-multipart==0.0.34
+pywin32==312

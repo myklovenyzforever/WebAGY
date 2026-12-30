@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>WebAGY</title></head>
+<body>
+<header><img src="logo32.png" alt="" width="23" height="23"><h1>WebAGY</h1><span>仅连接本机</span></header>
+<main>
+  <section>
+    <div class="row"><h2>用量同步</h2><button id="usage" type="button" role="switch" aria-label="用量同步" aria-checked="false" disabled></button></div>
+    <div id="usage-state" class="state" role="status">正在检查</div>
+    <p>读取 5 小时、每周额度和重置时间。</p>
+    <div class="row"><a href="https://gemini.google.com/usage" target="_blank" rel="noreferrer noopener">打开官方用量页 ↗</a><button id="retry" hidden>重新识别</button></div>
+  </section>
+  <section id="pin-panel" hidden>
+    <button class="quick" id="quick" type="button" disabled><span>后台更新用量</span><kbd id="shortcut"></kbd></button>
+    <p id="quick-note" role="status">没有固定页时在后台新建一页，此后按一次刷新一次。</p>
+    <div class="row"><h2>固定页后台同步</h2><button id="pin" type="button" role="switch" aria-label="固定页后台同步" aria-describedby="pin-state" aria-checked="false" disabled></button></div>
+    <div id="pin-state" class="state" role="status"></div>
+    <p id="pin-help">卡片变化时同步。关闭或取消固定即停。</p>
+    <label id="remember-row" title="只接回 Chrome 自己恢复的同一账号位置的唯一固定用量页，不会自动新建或刷新"><input id="remember" type="checkbox">Chrome 重启后接回已恢复的固定用量页</label>
+  </section>
+  <section>
+    <div class="row"><h2>同步对话列表</h2><button id="mirror" type="button" role="switch" aria-label="同步对话列表" aria-checked="false" disabled></button></div>
+    <div class="row"><div id="mirror-status" class="state" role="status">仅限本机</div><button id="mirror-retry" hidden>重新同步</button></div>
+    <p>同步可见标题、链接摘要和回复中的操作编号。</p>
+    <label id="auto-row" hidden title="使用已启用的提问同步。在本机按已发送的 WebAGY 提问、工具和文件目标推断，冲突时留在未归属。"><input id="auto" type="checkbox">自动匹配新提问 · 无需复制任务路径</label>
+    <label id="tasks-row" hidden title="仅匹配已发送提问中的 WAG 任务路径编号。关闭后停止新增绑定，已有绑定可在桌面停用。"><input id="tasks" type="checkbox">兼容任务路径 · 只取已发送的路径编号</label>
+    <label id="questions-row" hidden title="同步对应已发送的提问，最多 1600 字。关闭后同时停止自动匹配。"><input id="questions" type="checkbox">显示发起问题 · 本机加密保存，最多 1600 字</label>
+  </section>
+  <section>
+    <div class="row"><h2>对话跟随</h2><button id="toggle" type="button" role="switch" aria-label="对话跟随" aria-checked="false" disabled></button></div>
+    <div class="row"><div id="status" class="state">正在检查</div><button id="sync" hidden>刷新视图</button></div>
+    <p>用地址摘要切换已关联的本机工作。</p>
+  </section>
+</main>
+<footer>
+  <small>不保存回答正文，不读取 Cookie 或登录凭据。</small>
+  <div id="error" role="alert" hidden></div>
+  <button id="revoke" hidden>全部关闭并撤销网站权限</button>
+</footer>
+<script type="module" src="popup.mjs"></script>
+</body></html>

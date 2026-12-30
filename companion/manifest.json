@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "WebAGY · 用量与对话",
+  "description": "用快捷键在后台打开或刷新固定的 Gemini 官方用量页，向本机同步两档用量和重置时间。经允许在本机匹配可见的 WebAGY 提问、对话与工具记录。",
+  "version": "0.9.0",
+  "minimum_chrome_version": "106",
+  "optional_permissions": ["scripting"],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvGldU0N9tDdKao1bfC2uxAIHHo/LVbdeix3mgcwpF54FBVa+ffJg6qXMYKAGS65TZ/faRy0cFx2pnPkhbmjqOiaOk2yaZCRevZUbVMOQFbDlVP7XWicbl8yeMmP0jik37Pi0vfYMkAjRKr+YPQfD4ug0uwtzBMeYufHIngzWg6Xhp7IIgfFB5lURxFCyOXWJJEr9N38e9u1jNdOd4ywfJjgNWVuZez+E9EhTWy8ZovCtQawS5f1lP4VcXyQx9eGLAZO4a2hOxOeW/A3Z4F4rODtwGAQ11gHpYBLn7i/pop5nnbxH+OEwKQNWp3B+whPbFPj4LLRKp8VkM/S04SFOUwIDAQAB",
+  "permissions": ["storage", "nativeMessaging", "contextMenus"],
+  "optional_host_permissions": ["https://gemini.google.com/*"],
+  "incognito": "not_allowed",
+  "icons": {"16":"logo16.png","32":"logo32.png","48":"logo48.png","128":"logo128.png"},
+  "background": {"service_worker": "background.mjs", "type": "module"},
+  "commands": {
+    "refresh-usage": {
+      "suggested_key": {"default": "Ctrl+Shift+Y"},
+      "description": "在后台打开或刷新已固定的 Gemini 官方用量页"
+    }
+  },
+  "action": {"default_popup": "popup.html", "default_title": "WebAGY 用量与对话"},
+  "content_security_policy": {"extension_pages": "default-src 'self'; object-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'"}
+}

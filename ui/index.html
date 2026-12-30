@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<title>WebAGY</title>
+<link rel="icon" href="gemini.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="widgets.css">
+<link rel="stylesheet" href="workbench.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="codemirror.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="quota.css">
+<link rel="stylesheet" href="flow.css">
+<link rel="stylesheet" href="computer.css">
+<link rel="stylesheet" href="disk-history.css">
+<script type="module" src="boot.mjs"></script>
+</head>
+<body>
+<div id="shell">
+<header id="bar"></header>
+<nav id="sidebar" aria-label="项目和对话"></nav>
+<div id="panes">
+<main id="panel">
+<section id="center">
+<div id="scroll" tabindex="-1"><div id="feed"><div class="greeting"><img src="gemini.svg" alt=""><h1>正在打开 WebAGY</h1></div></div></div>
+<div id="monitor"></div>
+</section>
+<aside id="right" hidden></aside>
+</main>
+<div id="duo-grip" hidden tabindex="0" role="separator" title="调整对话分屏 · 双击复原"></div>
+<iframe id="other-pane" title="第二条工作对话" hidden></iframe>
+</div>
+</div>
+<div id="edges"></div>
+<div id="popup" hidden></div>
+<dialog id="dialog"></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

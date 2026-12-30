@@ -1,0 +1,6 @@
+material,pressure,unit,q_ch4,q_c2h6,y_c2h6
+AFX,100000,Pa,1,2,0.2
+AFX,0.1,MPa,2,1,0.2
+BEA,100,kPa,1,1,0.25
+CHA,1,bar,1,1,0.25
+BEA,200,kPa,1,5,0.25

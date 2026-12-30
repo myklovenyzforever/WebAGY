@@ -1,0 +1,1350 @@
+[
+  {
+    "name": "resume_work",
+    "title": "恢复当前工作",
+    "description": "Check the user-provided work reference and get the current checkpoint, pending edits, jobs and summary.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_ref"
+      ],
+      "title": "resume_workArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "恢复当前工作",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "workspace_snapshot",
+    "title": "查看快照",
+    "description": "List project-relative text files, optionally by prefix. Continue at next_offset if provided.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "prefix": {
+          "default": "",
+          "title": "Prefix",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref"
+      ],
+      "title": "workspace_snapshotArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看快照",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "read_file",
+    "title": "按行读取",
+    "description": "Read an exact relative path, using one-based line numbers and zero-based character columns. Continue at next_line, next_column.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "start_line": {
+          "default": 1,
+          "title": "Start Line",
+          "type": "integer"
+        },
+        "lines": {
+          "default": 140,
+          "title": "Lines",
+          "type": "integer"
+        },
+        "column": {
+          "default": 0,
+          "title": "Column",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "path"
+      ],
+      "title": "read_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "按行读取",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "batch_read",
+    "title": "批量读取片段",
+    "description": "Read 1-8 ordered relative file ranges. Shares a 12000-character budget. Each slice includes its own continuation position.",
+    "inputSchema": {
+      "$defs": {
+        "Slice": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "title": "Path",
+              "type": "string"
+            },
+            "start_line": {
+              "default": 1,
+              "title": "Start Line",
+              "type": "integer"
+            },
+            "lines": {
+              "default": 100,
+              "title": "Lines",
+              "type": "integer"
+            },
+            "column": {
+              "default": 0,
+              "title": "Column",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "title": "Slice",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "slices": {
+          "items": {
+            "$ref": "#/$defs/Slice"
+          },
+          "title": "Slices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "slices"
+      ],
+      "title": "batch_readArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "批量读取片段",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "search_code",
+    "title": "搜索代码和文献",
+    "description": "Find literal, case-insensitive text across approved files. Returns paths, one-based lines and excerpts.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "prefix": {
+          "default": "",
+          "title": "Prefix",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "query"
+      ],
+      "title": "search_codeArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "搜索代码和文献",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "code_outline",
+    "title": "查看声明",
+    "description": "Find likely class, function, type and document headings. A heuristic, not a full language parser.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "path"
+      ],
+      "title": "code_outlineArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看声明",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "workspace_diff",
+    "title": "审查工作差异",
+    "description": "Read a unified diff from the imported baseline or a specific proposal. Does not access live Git metadata.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "plan_id": {
+          "default": "",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref"
+      ],
+      "title": "workspace_diffArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "审查工作差异",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "analyze_file",
+    "title": "分析数据或文献",
+    "description": "Read CSV/TSV (x,y columns), errors (x=reference, y=prediction in same units), RASPA loadings, the last LAMMPS/XVG series or paper headings and DOI candidates.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "table",
+            "raspa",
+            "paper",
+            "errors",
+            "lammps",
+            "xvg"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "x": {
+          "default": "",
+          "title": "X",
+          "type": "string"
+        },
+        "y": {
+          "default": "",
+          "title": "Y",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "path",
+        "kind"
+      ],
+      "title": "analyze_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "分析数据或文献",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "run_check",
+    "title": "检查语法或压力表达式",
+    "description": "Run a fixed checker and save a local result. No project code is executed. Syntax checks .py files. Pressure validates one pa_to_bar expression.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "syntax",
+            "pressure"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "default": "",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "kind"
+      ],
+      "title": "run_checkArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "检查语法或压力表达式",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "propose_patch",
+    "title": "修改副本并按授权运行隔离测试",
+    "description": "Propose 1-12 exact edits. Empty old creates a file. Local grants may auto-apply to this copy only. In loop mode, each valid patch runs offline WASI unittest and returns the log, including failures. No original writes.",
+    "inputSchema": {
+      "$defs": {
+        "Replacement": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "title": "Path",
+              "type": "string"
+            },
+            "old": {
+              "title": "Old",
+              "type": "string"
+            },
+            "new": {
+              "title": "New",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "old",
+            "new"
+          ],
+          "title": "Replacement",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "edits": {
+          "items": {
+            "$ref": "#/$defs/Replacement"
+          },
+          "title": "Edits",
+          "type": "array"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "request_key",
+        "reason",
+        "edits"
+      ],
+      "title": "propose_patchArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "修改副本并按授权运行隔离测试",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "apply_project_patch",
+    "title": "修改已授权项目并运行本机隔离测试",
+    "description": "Project mode only. Apply 1-12 exact source replacements (empty old creates a file).\n        Run the locally pinned tests and optional pinned entry in AppContainer. On pass publish staged files to the\n        real authorized directory. Failures remain staged. close_on_pass ends writing on success.",
+    "inputSchema": {
+      "$defs": {
+        "Replacement": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "title": "Path",
+              "type": "string"
+            },
+            "old": {
+              "title": "Old",
+              "type": "string"
+            },
+            "new": {
+              "title": "New",
+              "type": "string"
+            }
+          },
+          "required": [
+            "path",
+            "old",
+            "new"
+          ],
+          "title": "Replacement",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "edits": {
+          "items": {
+            "$ref": "#/$defs/Replacement"
+          },
+          "title": "Edits",
+          "type": "array"
+        },
+        "close_on_pass": {
+          "default": false,
+          "title": "Close On Pass",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "request_key",
+        "reason",
+        "edits"
+      ],
+      "title": "apply_project_patchArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "修改已授权项目并运行本机隔离测试",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "run_project_tests",
+    "title": "复测已授权项目",
+    "description": "Project mode only. Run the pinned native tests and optional pinned program in Windows AppContainer, save and return\n        diagnostics. No disk publish. close_on_pass ends writes only if the tested version is on disk.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "close_on_pass": {
+          "default": false,
+          "title": "Close On Pass",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "request_key"
+      ],
+      "title": "run_project_testsArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "复测已授权项目",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "request_test",
+    "title": "申请容器测试",
+    "description": "Queue an offline Python unittest container run for separate manual approval. No arguments, arbitrary shell or network allowed.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "kind": {
+          "const": "python_unittest",
+          "default": "python_unittest",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "request_key"
+      ],
+      "title": "request_testArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "申请容器测试",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "job_status",
+    "title": "查询任务结果",
+    "description": "Read a previous job's state, source revision and bounded output for this exact work.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "job_id"
+      ],
+      "title": "job_statusArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查询任务结果",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "save_report",
+    "title": "保存研究报告",
+    "description": "Create a plain-text or Markdown artifact in this work. Does not write to the source directory.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "body": {
+          "title": "Body",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "request_key",
+        "title",
+        "body"
+      ],
+      "title": "save_reportArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "保存研究报告",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "read_artifact",
+    "title": "读取研究产物",
+    "description": "Read a saved report or check by its artifact id in this work. Continue at next_offset.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "artifact_id"
+      ],
+      "title": "read_artifactArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "读取研究产物",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "save_checkpoint",
+    "title": "保存工作进度",
+    "description": "Save a brief progress note, evidence and next steps for this work. Does not modify project files.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "request_key",
+        "summary"
+      ],
+      "title": "save_checkpointArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "保存工作进度",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "pair_receipt",
+    "title": "生成对话关联回执",
+    "description": "Issue a one-time five-minute display-pairing link. Show the link to the user for a right click. Do not navigate to it.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "title": "Work Ref",
+          "type": "string"
+        },
+        "checkpoint_ref": {
+          "title": "Checkpoint Ref",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "work_ref",
+        "checkpoint_ref",
+        "request_key"
+      ],
+      "title": "pair_receiptArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "生成对话关联回执",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_drives",
+    "title": "查看已授权的本机磁盘",
+    "description": "List desktop-authorized local drives and their read or write mode. Omit work_ref for all-chats access. Does not scan files.",
+    "inputSchema": {
+      "properties": {
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "title": "drivesArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "查看已授权的本机磁盘",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "list_directory",
+    "title": "浏览本机目录",
+    "description": "Read one page of names, sizes and modified times under a directory. Start at a drive root like D:/.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "foldersArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "浏览本机目录",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "find_files",
+    "title": "按名称查找文件或文件夹",
+    "description": "Search names below one local directory. A literal query needs at least two characters. Narrow the root if partial.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "query"
+      ],
+      "title": "findArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "按名称查找文件或文件夹",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "file_info",
+    "title": "核对磁盘文件版本",
+    "description": "Read a content version, file type and size. Use the version when changing or moving this file.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "infoArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "核对磁盘文件版本",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "read_disk_file",
+    "title": "读取磁盘文件",
+    "description": "Read ordinary text, or extract PDF, DOCX, PPTX or XLSX text. Supply previous version to page by character offset.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "version": {
+          "default": "",
+          "title": "Version",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "read_disk_fileArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "读取磁盘文件",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "create_folder",
+    "title": "新建本机文件夹",
+    "description": "Create one new folder below an existing directory. Never replaces an existing item.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "request_key"
+      ],
+      "title": "mkdirArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "新建本机文件夹",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "create_file",
+    "title": "新建本机文本文件",
+    "description": "Create a new UTF-8 text file on disk. Maximum 192 KiB, no overwrites or execution.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text",
+        "request_key"
+      ],
+      "title": "createArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "新建本机文本文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "write_file",
+    "title": "覆盖指定版本的本机文本文件",
+    "description": "Replace the entire content of an existing text file, preserving encoding. Maximum 192 KiB. Save a recovery copy first.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "text",
+        "request_key"
+      ],
+      "title": "writeArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "覆盖指定版本的本机文本文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "edit_text",
+    "title": "修改磁盘文件中的一段文本",
+    "description": "Replace one unique nonempty literal substring in the specified file version. Saves a local recovery copy.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "old": {
+          "title": "Old",
+          "type": "string"
+        },
+        "new": {
+          "title": "New",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "old",
+        "new",
+        "request_key"
+      ],
+      "title": "editArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "修改磁盘文件中的一段文本",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "copy_file",
+    "title": "跨目录或磁盘复制文件",
+    "description": "Copy this version to an unused full destination file path. Keep the extension. Never overwrite.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "destination": {
+          "title": "Destination",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "destination",
+        "request_key"
+      ],
+      "title": "copyArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "跨目录或磁盘复制文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "move_file",
+    "title": "移动或重命名文件",
+    "description": "Move or rename one versioned file, including across authorized drives. Keep its extension. Destination must not exist.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "destination": {
+          "title": "Destination",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "destination",
+        "request_key"
+      ],
+      "title": "moveArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "移动或重命名文件",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "trash_file",
+    "title": "移除文件并保留加密恢复副本",
+    "description": "Remove a single file after creating a recovery copy in WebAGY. Only for explicit user requests, never recursive.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "version",
+        "request_key"
+      ],
+      "title": "trashArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "移除文件并保留加密恢复副本",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "remove_empty_folder",
+    "title": "移除空文件夹",
+    "description": "Remove one empty directory requested by the user. Never remove a drive, protected parent or a nonempty directory.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "request_key": {
+          "title": "Request Key",
+          "type": "string"
+        },
+        "work_ref": {
+          "default": "",
+          "title": "Work Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "request_key"
+      ],
+      "title": "rmdirArguments",
+      "type": "object"
+    },
+    "annotations": {
+      "title": "移除空文件夹",
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]
