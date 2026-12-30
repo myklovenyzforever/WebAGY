@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 
 from . import __version__, compare, consent, edits, jobs, native, live, loop, project, local_tests
-from . import workspace, companion, quotas, dashboard
+from . import workspace, companion, quotas, dashboard, setup
 from .demo import example
 from .engine import Engine, file_page
 from .guard import DATA, ROOT, Fault, label, require, scan, linked
@@ -33,6 +33,9 @@ class Controller:
         self.runner_ready = bool(jobs.runner(store))
         self.wasi_ready = loop.ready()
         self.reconciled = now()
+        self.setup_busy = False
+        self.setup_result = None
+        self.setup_preview = None
 
     def computer(self):
         if self.file_desk is None:
@@ -52,6 +55,37 @@ class Controller:
         if method=="desk-session":return workspace.session(s,wid,args)
         if method=="quota-status":
             return {**quotas.read(s.base), "host": companion.status(s.base)}
+        if method=="setup-environment":return {**self.handle("oauth-status",{}),**setup.inspect_environment(s.base)}
+        if method in ("setup-preview","setup-create"):
+            require(not self.setup_busy,"CF_BUSY","正在核对 Cloudflare，请等待当前操作完成")
+            require(set(args)==({"token","hostname"} if method=="setup-preview" else
+                                {"token","hostname","confirm"}),"CF_INPUT","配置参数无效")
+            if method=="setup-create":require(args["confirm"] is True,"CF_CONFIRM","请先核对域名并确认创建")
+            self.setup_busy=True
+            self.setup_result=None
+            def configure():
+                try:
+                    if method=="setup-preview":
+                        self.setup_preview=None
+                        plan=setup.inspect(args["token"],args["hostname"])
+                        self.setup_preview=setup.verified_plan(plan,args["token"])
+                        self.setup_result={"ready":True,"hostname":plan["hostname"],"zone":plan["zone"]["name"]}
+                    else:
+                        bundle=self.setup_preview
+                        self.setup_preview=None
+                        plan=setup.preview_verified(bundle,args["token"])
+                        require(setup.hostname(args["hostname"])==plan["hostname"],"CF_PLAN","域名已更改，请重新检测")
+                        self.setup_result=setup.create(args["token"],plan,s.base)
+                except Fault as error:
+                    self.setup_result={"error":error.message,"code":error.code}
+                except Exception:
+                    self.setup_result={"error":"Cloudflare 配置失败，未保存 Token。请核对网络和权限后重试","code":"CF_FAILED"}
+                finally:
+                    self.setup_busy=False
+            threading.Thread(target=configure,daemon=True).start()
+            return {"busy":True}
+        if method=="setup-result":
+            return self.setup_result if not self.setup_busy and self.setup_result is not None else {"busy":True}
         if method=="quota-refresh":
             require(s.base==DATA and args=={"gesture":True},"HOST","请在本机用量旁点击刷新")
             from .quota_click import start
@@ -64,6 +98,18 @@ class Controller:
         if method=="companion-path":
             require(s.base==DATA, "HOST", "测试环境不可读取正式安装位置")
             return str(ROOT/"companion")
+        if method=="open-extensions":
+            require(s.base==DATA and args=={"gesture":True},"HOST","请从本机向导打开")
+            import subprocess
+            chrome=setup.chrome_path()
+            require(chrome,"CHROME","请在 Chrome 地址栏输入 chrome://extensions")
+            subprocess.Popen([chrome,"chrome://extensions/"],creationflags=subprocess.CREATE_NO_WINDOW)
+            return True
+        if method=="open-extension-folder":
+            require(s.base==DATA and args=={"gesture":True},"HOST","请从本机向导打开")
+            import os
+            os.startfile(str(ROOT/"companion"))
+            return True
         if method=="open-usage":
             require(s.base==DATA and args=={"gesture":True}, "HOST","请从本机用量页打开")
             import os

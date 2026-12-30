@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
-RUNTIME=ROOT/"local"/"runtime"
+RUNTIME=ROOT/"runtime"/"wasi" if (ROOT/"runtime"/"wasi"/"wasmtime.dll").is_file() else ROOT/"local"/"runtime"
 HASHES={
     "wasmtime.dll":"074fefb4fd34ebbe0e1d60a5ef5b7103dd872baa646f9424d7ee9a2930103452",
     "python.wasm":"2b7e7e868a882c0ab926ff1c08ac0928c1185764267a56076588e6bdbac7c091",

@@ -1,4 +1,4 @@
-# Windows x64, CPython 3.12. Versions used by the desktop and validation tools.
+# Windows x64, CPython 3.13. Versions used by the desktop and validation tools.
 packaging==26.3
 mcp==2.3.0
 pydantic==2.14.3

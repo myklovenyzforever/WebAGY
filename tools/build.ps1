@@ -4,6 +4,7 @@ Push-Location -LiteralPath $root
 try {
     $csc = Join-Path ([Environment]::GetFolderPath('Windows')) 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     $sdk = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Microsoft Office\root\Office16\ADDINS\Microsoft Power Query for Excel Integrated\bin'
+    if (Test-Path -LiteralPath 'runtime\webview\Microsoft.Web.WebView2.Core.dll') { $sdk = Join-Path $root 'runtime\webview' }
     $core = Join-Path $sdk 'Microsoft.Web.WebView2.Core.dll'
     if (!(Test-Path -LiteralPath $core)) { throw 'The local WebView2 SDK is missing.' }
     $icon = @()

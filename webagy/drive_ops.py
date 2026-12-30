@@ -86,11 +86,13 @@ def _absent(paths,raw,folder=False):
 def _empty(paths,raw):
     p=paths.resolve(raw,folder=True)
     _,bits=parts(raw)
-    must(bits and not any(p.iterdir()),"NOT_EMPTY","只能移除普通空目录")
     must(p!=paths.home and p not in paths.home.parents and p not in paths.protected,"PROTECTED","不能删除用户目录")
     try:desktop=paths.resolve(paths.desktop()[0],folder=True)
     except (OSError,Fault):desktop=None
     must(p!=desktop,"PROTECTED","不能移除桌面目录")
+    # Check protection before touching directory entries. A protected folder
+    # must not even be enumerated by pathlib on newer Python versions.
+    must(bits and not any(p.iterdir()),"NOT_EMPTY","只能移除普通空目录")
     return p
 
 

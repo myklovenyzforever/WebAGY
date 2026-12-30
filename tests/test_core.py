@@ -47,7 +47,7 @@ class TestGuards(Fixture,unittest.TestCase):
         root.mkdir()
         for n,t in {"ok.py":"print(1)",".env":"local","notes.txt":"api_key = 'mock_example_012345'",
                     "archive.bin":"binary","weird.md":"\0blob","credentials.json":"{}",
-                    "ssh.txt":"-----BEGIN PRIVATE KEY-----","bearer.log":"Bearer "+"v"*32}.items():
+                    "ssh.txt":"-----BEGIN "+"PRIVATE KEY-----","bearer.log":"Bearer "+"v"*32}.items():
             (root/n).write_text(t,encoding="utf-8")
         (root/".git").mkdir()
         (root/".git"/"visible.txt").write_text("internal")

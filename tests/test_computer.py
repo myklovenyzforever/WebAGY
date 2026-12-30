@@ -306,7 +306,7 @@ class Files(Fixture,unittest.TestCase):
             with self.subTest(path=name),self.assertRaises(Fault):
                 self.run_op("create_file",path=name,text="denied")
         for secret in ('password = sample-placeholder','Authorization: Bearer synthetic-example',
-                       '-----BEGIN PRIVATE KEY-----', '密码：模拟密码','github_pat_'+'s'*30):
+                       '-----BEGIN '+'PRIVATE KEY-----', '密码：模拟密码','github_pat_'+'s'*30):
             with self.assertRaises(Fault):self.run_op("create_file",path="R:/notes.txt",text=secret)
         (self.root/"notes.txt").write_text("access_token=synthetic-fixture")
         with self.assertRaises(Fault):self.run_op("read_file",path="R:/notes.txt")

@@ -20,12 +20,12 @@ try {
     & python -X utf8 -B -m tools.verify_natural
     if ($LASTEXITCODE -ne 0) { throw 'Automatic conversation and task isolation validation failed.' }
     $releaseOptions = @()
-    if (Test-Path -LiteralPath 'local\runtime') {
+    if (Test-Path -LiteralPath 'runtime\wasi') {
         & python -X utf8 -B -m tools.verify_loop
         if ($LASTEXITCODE -ne 0) { throw 'WASI workflow validation failed.' }
         $releaseOptions += '--verified-wasi'
     } else {
-        Write-Warning 'The local WASI runtime is absent. No project code or real isolated tests were run.'
+        Write-Warning 'The bundled WASI runtime is absent. No project code or real isolated tests were run.'
     }
     $nodeOutput = & node --test --test-reporter=spec tests\companion.test.mjs tests\usage.test.mjs tests\pinned.test.mjs tests\quick-usage.test.mjs tests\chat-mirror.test.mjs tests\flow.test.mjs
     if ($LASTEXITCODE -ne 0) { $nodeOutput; throw 'Companion checks failed.' }
@@ -43,6 +43,7 @@ try {
     [PSCustomObject]@{Desktop='passed'; Assertions=$result.passed.Count; Screenshots=(Get-ChildItem -LiteralPath .\out -Filter '??-*.png').Count}
     & python -X utf8 -B -m tools.release @releaseOptions
     if ($LASTEXITCODE -ne 0) { throw 'Release validation failed.' }
+    # tools.release performs isolated installer validation before writing checksums.
 } finally {
     Pop-Location
 }

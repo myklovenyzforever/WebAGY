@@ -3,6 +3,7 @@ import {$,$$,esc,icon,ib,btn,pill,input,clock,date} from "./view.mjs";
 import {mountComputer} from "./computer.mjs";
 import {mountUsage} from "./usage.mjs";
 import {connectionBody,connectionKey} from "./connection.mjs";
+import {mountOnboarding} from "./onboarding.mjs";
 
 const defaults={layout:"engineering",awake:false,tray:false,updates:false,
   showStats:true,notice:true,failures:true,accent:"pink",zoom:100,detail:"stream",autoOverview:true};
@@ -40,9 +41,9 @@ export async function initialize(rpc,toast){
 }
 export function preferencePanel({rpc,toast,context,redraw}){
   const dialog=$("#dialog");
-  let section,filter="",state,proof=null,poll,serial=0;
+  let section,filter="",state,proof=null,poll,serial=0,cleanupSetup=()=>{};
   function stop(){
-    ++serial;clearTimeout(poll);proof=null;
+    ++serial;clearTimeout(poll);proof=null;cleanupSetup();cleanupSetup=()=>{};
   }
   function watch(){
     clearTimeout(poll);
@@ -83,7 +84,7 @@ export function preferencePanel({rpc,toast,context,redraw}){
     if($(".pref-main"))render(true);else toast("缩放至 "+v+"%");
   }
   const pages=[
-    ["偏好设置",[["general","常规","settings","界面布局 知识工作 软件工程 防止休眠 托盘 菜单栏 更新 版本 应用"],
+    ["偏好设置",[["setup","安装与首次使用","download","安装 初始化 环境 向导 隧道 Cloudflare"],["general","常规","settings","界面布局 知识工作 软件工程 防止休眠 托盘 菜单栏 更新 版本 应用"],
       ["look","外观","palette","强调色 颜色 主题 缩放 状态栏 概览 调用记录 表格"],
       ["keys","键盘快捷键","keyboard","快捷键 命令面板 新建对话"],["notifications","通知","bell","测试失败 任务完成 提醒"]]],
     ["智能体",[["models","模型","spark","Gemini Web 关联应用 连接 管理连接 授权 MCP 隧道 OAuth 开发 验证 连接码"],["usage","用量","usage","配额 额度 工具调用"],
@@ -100,6 +101,7 @@ export function preferencePanel({rpc,toast,context,redraw}){
     const title=(h,sub)=>'<h2>'+esc(h)+'</h2><p class="pref-sub">'+esc(sub)+'</p>';
     const jump=(a,t,v="")=>btn(a,"",t,v,"btn");
     switch(section){
+      case "setup":return title("安装与首次使用","检查随包运行环境，连接自己的 Cloudflare 域名、Chrome 扩展和 Gemini Web。")+'<div id="setup-panel"></div>';
       case "general":return title("常规","配置界面布局、应用行为和工作区默认设置。")+
         '<section class="pref-group"><h3>界面布局</h3><div class="layout-grid">'+
           layout("research","brief","知识工作","用于研究、写作和日常任务的简化界面。")+
@@ -136,7 +138,7 @@ export function preferencePanel({rpc,toast,context,redraw}){
           row("对话跟随",data.follow?"已开启，切换已关联页面时跟随。":"已关闭，手动切换工作。",jump("relation","管理关联"))+
           row("插件",data.browser_seen?"最近收到事件 "+date(data.browser_seen)+" "+clock(data.browser_seen):"暂无本机浏览器事件。",jump("plugins","插件和接入")));
       case "runtime":return title("运行环境","查看当前工作台检测到的本机运行器。")+
-          group("项目开发",row("Python 3.12","unittest · AppContainer",data.engines.includes("python")?"已检测":"不可用")+row("Node.js","node --test · AppContainer",data.engines.includes("node")?"已检测":"不可用"))+
+          group("项目开发",row("Python 3.13","unittest · AppContainer",data.engines.includes("python")?"已检测":"不可用")+row("Node.js","node --test · AppContainer",data.engines.includes("node")?"已检测":"不可用"))+
           group("副本",row("WASI","纯 Python 测试",data.wasi?"已就绪":"未配置")+row("容器测试","需逐项审批",data.runner?"已配置":"未配置"));
       case "feedback":return title("提供反馈","复制不含项目名、路径或账号信息的本机版本摘要，附在问题描述中。")+
           group("诊断摘要",row("WebAGY "+data.version,"包含运行时可用性和连接状态。",jump("copy-diagnostics","复制摘要")));
@@ -161,6 +163,7 @@ export function preferencePanel({rpc,toast,context,redraw}){
     const main=$(".pref-main"),pos=keep?main.scrollTop:0;
     const expanded=keep?$$('#model-connection details[open][data-section]').map(t=>t.dataset.section):[];
     const feedback=keep?$$('#model-connection [role=status]:not([hidden])').map(el=>[el.id,el.textContent,el.closest("section").querySelector("[data-do]")?.dataset.value]):[];
+    cleanupSetup();cleanupSetup=()=>{};
     sidebar();main.innerHTML='<div class="pref-inner">'+body()+'</div>';
     for(const t of $$('#model-connection details[data-section]'))if(expanded.includes(t.dataset.section))t.open=true;
     for(const [id,text,ref] of feedback){
@@ -169,6 +172,7 @@ export function preferencePanel({rpc,toast,context,redraw}){
     }
     if(section==="computer")mountComputer($("#computer-panel"),rpc,toast,state.service);
     if(section==="usage")mountUsage($("#usage-panel"),rpc,context().w,ephemeral);
+    if(section==="setup")cleanupSetup=mountOnboarding($("#setup-panel"),rpc,toast,state);
     main.scrollTop=pos;watch();
   }
   async function open(page="general",code=null){

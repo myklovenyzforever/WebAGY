@@ -44,6 +44,46 @@ export async function exercise({rpc,go,show,action,refresh,ctx,hide,projectDialo
   check(!!$(".pref-main")&&$(".pref-main h2").textContent==="常规","双栏设置");
   await shot("21-preferences");
   const delay=()=>new Promise(r=>setTimeout(r,90));
+  {
+    const {mountOnboarding}=await import("./onboarding.mjs");
+    const sample=await rpc("setup-environment");
+    check(sample.python?.bundled&&sample.webview2?.bundled_sdk&&sample.cloudflared?.available,"启动向导识别随包环境");
+    $('[data-page="setup"]').click();
+    const panel=document.createElement("div");
+    panel.id="setup-panel";
+    check($(".pref-main h2")?.textContent==="安装与首次使用"&&!!$("#setup-panel"),"从设置进入首次使用向导");
+    $("#setup-panel").replaceWith(panel);
+    let stage="",configured=false,armed=false;
+    const fake=async (name,args={})=>{
+      if(name==="setup-environment"||name==="oauth-status")return {...sample,configured,grants:0,legacy:false,
+        origin:"https://webagy.example.com",url:"https://webagy.example.com/v4/mcp",
+        native_host:"registered",service:{running:configured,connected:configured,available:configured},
+        until:armed?Date.now()+180000:0};
+      if(name==="companion-path")return "C:\\Apps\\WebAGY\\companion";
+      if(name==="setup-preview"||name==="setup-create"){
+        check(args.token==="mock-setup"&&args.hostname==="webagy.example.com","单次输入令牌 "+name);
+        stage=name;configured=args.confirm===true;return {busy:true};
+      }
+      if(name==="setup-result")return configured?{configured:true}:{ready:true,hostname:"webagy.example.com",zone:"example.com"};
+      if(name==="oauth-arm"){armed=true;return {origin:"https://webagy.example.com",code:"DEMO-ONLY"};}
+      throw Error("未预期的向导操作 "+name);
+    };
+    const dispose=mountOnboarding(panel,fake,()=>{},{});
+    await delay();
+    check($$(".setup-step").length===5&&$$(".setup-env>div").length===8,"首次使用五步与八项环境检查");
+    check($("#setup-token")?.type==="password"&&$("#setup-extension")?.textContent.endsWith("companion")&&
+      $('[data-do="setup-open-folder"]')&&$('[data-do="setup-open-chrome"]'),"扩展路径与浏览器安装引导");
+    await shot("63-onboarding");
+    $("#setup-token").value="mock-setup";$("#setup-host").value="webagy.example.com";
+    $('[data-do="setup-preview"]').click();await delay();
+    check(!$("#setup-token").value&&stage==="setup-preview"&&!$("#setup-review").hidden,"预览不创建且清空输入框");
+    $('[data-step="network"]').scrollIntoView({block:"start"});await delay();await shot("64-preview");
+    $('[data-do="setup-create"]').click();await delay();
+    check(stage==="setup-create"&&!!$('[data-do="oauth-arm"]')&&$("#setup-connection")?.textContent.includes("/v4/mcp"),"确认后才创建并展示 v4 地址");
+    $('[data-do="oauth-arm"]').click();await delay();
+    check($(".connection-code")?.textContent.includes("DEMO-ONLY"),"生成连接码后立即显示");
+    dispose();$('[data-page="general"]').click();$(".pref-main").scrollTop=0;
+  }
   for(const key of ["awake","tray","updates"]){
     $('[data-pref="'+key+'"]').click();await delay();
     check($('[data-pref="'+key+'"]').getAttribute("aria-checked")==="true","测试窗口开关联动 "+key);

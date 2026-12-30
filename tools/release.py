@@ -1,10 +1,14 @@
-"""Create a private source+Windows build archive from an explicit allowlist. No user data."""
+"""Create public source, portable and installer artifacts from an allowlist."""
 from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import shutil
+import subprocess
 import re
 import zipfile
+from pathlib import Path
 from datetime import datetime,timezone
 from webagy import __version__
 from webagy.guard import ROOT,linked
@@ -12,19 +16,59 @@ from webagy.guard import ROOT,linked
 
 OUT=ROOT/"out"
 DIRS={
+    "docs/images":{".png"},
     "webagy":{".py",".cjs"},"tests":{".mjs",".py"},"desktop":{".cs"},"tools":{".py",".ps1",".mjs"},
     "ui":{".html",".mjs",".css",".svg"},"companion":{".js",".png",".json",".mjs",".html",".css"},
     "examples/MOF 吸附":{".py",".md",".output",".csv"},
     "examples/吸附筛选":{".py",".md",".csv"},
 }
-PUBLIC=["README.md","docs/images/natural-turn.png",".gitignore","requirements.txt","SECURITY.md","CHANGELOG.md","docs/从源码构建.md","WebAGY.exe","WebAGY.Native.exe","local.webagy.companion.json","assets/WebAGY.ico","docs/连续开发与测试.md",
+PUBLIC=["README.md",".gitignore","requirements.txt","SECURITY.md","CHANGELOG.md","docs/从源码构建.md","WebAGY.exe","WebAGY.Native.exe","local.webagy.companion.json","assets/WebAGY.ico","docs/连续开发与测试.md",
         "docs/这台电脑.md","docs/免导入开发.md","docs/Development-tools.json","docs/MCP-v2-tools.json","docs/Files-tools.json",
         "docs/接入与权限.md","docs/日常连接与停用.md","docs/架构与风险.md","docs/验收.md","docs/接口与参考.md","docs/MCP-tools.json",
-        "docs/MCP-v3-tools.json","docs/本机项目环境.md","docs/对话与轮次.md"]
+        "docs/MCP-v3-tools.json","docs/本机项目环境.md","docs/对话与轮次.md",
+        "docs/安装与首次使用.md","docs/cloudflared-LICENSE.txt","tools/setup-lock.json","runtime/THIRD-PARTY.json"]
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def runtime_entries():
+    root=ROOT/"runtime"
+    assert root.is_dir() and not linked(root.lstat())
+    result={}
+    for path in sorted(root.rglob("*")):
+        # Compiled caches, pip launchers and direct_url metadata carry build paths.
+        if "__pycache__" in path.parts or path.name=="direct_url.json" or path.suffix in (".pyc",".pyo"):continue
+        if (root/"python"/"Scripts") in path.parents:continue
+        if path.is_file():
+            rel=path.relative_to(ROOT).as_posix()
+            assert not linked(path.lstat()) and path.stat().st_nlink==1
+            assert not any(part in ("__pycache__",) for part in path.relative_to(root).parts)
+            result[rel]=path
+    return result
+
+
+def check_public(entries):
+    private=[str(ROOT),ROOT.as_posix(),str(Path.home()),Path.home().as_uri()]
+    needles=[s.lower().encode(enc) for s in private for enc in ("utf8","utf-16le")]
+    secrets=re.compile(rb"(?:github_pat_[a-z0-9_]{30,}|gh[pousr]_[a-z0-9]{32,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----|AIza[A-Za-z0-9_-]{34,})")
+    for name,path in entries.items():
+        parts=tuple(p.lower() for p in path.relative_to(ROOT).parts)
+        if any(k in parts for k in ("local",".git","__pycache__","node_modules")) or path.name in (".env","tunnel.dpapi","owner.json","online.json") or path.suffix in (".sqlite3",".db",".log",".dpapi",".pfx",".key"):
+            raise RuntimeError("Unexpected private file: "+name)
+        raw=path.read_bytes()
+        lower=raw.lower()
+        if any(x in lower for x in needles) or (not name.startswith("runtime/") and secrets.search(raw)):
+            raise RuntimeError("Potential private material in "+name)
+
+
+def build_installer(entries):
+    from tools.build_installer import build
+    destination=OUT/("WebAGY-Setup-"+__version__+".exe")
+    result=build(sorted(entries.items()),destination)
+    result["name"]=destination.name
+    return result
 
 
 def main():
@@ -37,7 +81,8 @@ def main():
     reference=json.loads((OUT/"desktop-test"/"reference.json").read_text(encoding="utf-8-sig"))
     assert reference["ok"] and len(reference["passed"])>=328
     passed=int(re.search(r"pass (\d+)",js).group(1))
-    assert p["tests"]>=313 and not p["skipped"] and passed>=55 and "fail 0" in js
+    assert p["tests"]>=325 and not p["skipped"] and passed>=55 and "fail 0" in js
+    assert sum(".test_setup." in t for t in p["passed"])>=12
     assert sum(".test_observed." in t for t in p["passed"])>=16
     assert sum(".test_task_paths." in t for t in p["passed"])>=16
     assert sum(".test_history_14." in t for t in p["passed"])>=7
@@ -55,6 +100,8 @@ def main():
     assert sum(".test_computer." in t for t in p["passed"])>=30
     assert sum(".test_computer.HttpFiles.test_unified_" in t for t in p["passed"])>=7
     assert desktop["ok"] and len(desktop["passed"])>=(434 if args.verified_wasi else 409)
+    for r in (desktop,reference):
+        assert {"确认后才创建并展示 v4 地址","首次使用五步与八项环境检查","预览不创建且清空输入框","生成连接码后立即显示"} <= set(r["passed"])
     usage=json.loads((OUT/"usage-dom-check.json").read_text(encoding="utf8"))
     assert usage["ok"] and len(usage["checks"])>=152
     assert {"Only the sent alias is reported without any prompt text or model marker",
@@ -190,13 +237,19 @@ def main():
     for directory,suffixes in DIRS.items():
         folder=ROOT/directory
         assert not linked(folder.lstat())
-        files.extend(f for f in folder.iterdir() if f.is_file() and f.suffix in suffixes and f.name!="service-icon.mjs")
+        files.extend(f for f in folder.rglob("*") if f.is_file() and f.suffix in suffixes and f.name!="service-icon.mjs"
+                     and not any(part in ("local","out","__pycache__",".git") for part in f.relative_to(ROOT).parts))
     files=sorted(files)
     for file in files:
         assert ROOT in file.resolve().parents and not linked(file.lstat()) and file.stat().st_nlink==1
         assert not any(p in ("local","out","design","__pycache__",".git") for p in file.relative_to(ROOT).parts)
         assert file.suffix not in (".db",".sqlite3",".pem",".key",".pfx",".log")
-    manifest={f.relative_to(ROOT).as_posix():sha(f) for f in files}
+    assert (ROOT/"runtime/python/python.exe").is_file() and (ROOT/"runtime/wasi/wasmtime.dll").is_file()
+    assert (ROOT/"runtime/bin/cloudflared-2026.12.2.exe").is_file()
+    entries={f.relative_to(ROOT).as_posix():f for f in files}
+    entries.update(runtime_entries())
+    check_public(entries)
+    manifest={name:sha(path) for name,path in entries.items()}
     summary={"version":__version__,"verified_at_utc":datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python":p,"companion":{"passed":passed,"scenarios":[l.split(" (")[0] for l in js.splitlines() if "✔" in l]},
         "desktop":{"assertions":len(desktop["passed"]),"checks":desktop["passed"]},
@@ -205,18 +258,27 @@ def main():
         "natural":natural,"twin":twin,"wasi":wasi,"project":native,"direct_development":direct,"environments":env,"restart":restart,"usage_dom":usage,"sha256":manifest}
     evidence=OUT/"evidence.json"
     evidence.write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    check_public({"docs/evidence.json":evidence})
     dest=OUT/("WebAGY-"+__version__+"-windows-x64.zip")
     with zipfile.ZipFile(dest,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=8) as z:
-        for f in files:
-            z.write(f,"WebAGY/"+f.relative_to(ROOT).as_posix())
+        for name,path in entries.items():
+            z.write(path,"WebAGY/"+name)
         z.write(evidence,"WebAGY/docs/evidence.json")
     with zipfile.ZipFile(dest) as z:
         assert z.testzip() is None
-        assert len(z.namelist())==len(files)+1
+        assert len(z.namelist())==len(entries)+1
         for name,h in manifest.items():
             assert hashlib.sha256(z.read("WebAGY/"+name)).hexdigest()==h
-    (OUT/"SHA256SUMS.txt").write_text(sha(dest)+"  "+dest.name+"\n",encoding="ascii")
-    print(f"Verified {len(files)+1} entries in {dest.name} ({dest.stat().st_size} bytes)")
+    installer=build_installer(entries)
+    assert installer["version"]==__version__ and installer["files"]==len(entries)
+    from tools.verify_installer import main as verify_installer
+    verify_installer()
+    verification=json.loads((OUT/"installer-check.json").read_text(encoding="utf8"))
+    assert verification["ok"] and verification["sha256"]==installer["sha256"] and len(verification["checks"])>=10
+    checksums=[sha(dest)+"  "+dest.name,sha(OUT/installer["name"])+"  "+installer["name"]]
+    (OUT/"SHA256SUMS.txt").write_text("\n".join(checksums)+"\n",encoding="ascii")
+    print(f"Verified {len(entries)+1} entries in {dest.name} ({dest.stat().st_size} bytes)")
+    print(f"Built unsigned installer WebAGY-Setup-{__version__}.exe")
 
 
 if __name__=="__main__":

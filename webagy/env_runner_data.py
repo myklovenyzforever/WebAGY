@@ -3,9 +3,9 @@ import hashlib
 import io
 from pathlib import PurePosixPath
 import zipfile
-from .guard import DATA,local_path,read_regular,require
+from .guard import DATA,ROOT,local_path,read_regular,require
 
-BASE=DATA/"test-runner"
+BASE=(ROOT/"runtime" if (ROOT/"runtime/test-runner").is_dir() else DATA)/"test-runner"
 WHEELS={
     "pytest-9.2.0-py3-none-any.whl":"07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
     "pluggy-1.7.0-py3-none-any.whl":"7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",

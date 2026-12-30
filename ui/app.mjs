@@ -671,9 +671,11 @@ async function start(){
     if(!wid&&data.activity?.groups?.length&&s.grants)await go(diskRoute(data.activity.groups[0].key));
     else if(!wid&&active)await go(active.id);
     else if(!wid&&s.development?.expires>Date.now())await go(s.development.id);
-    if(s.legacy&&!s.grants&&!active)await settings.open("computer");
+    if(!s.configured&&!active)await settings.open("setup");
+    else if(s.legacy&&!s.grants&&!active)await settings.open("computer");
     else if(!work()&&!activity.key)await connectionModal();
   }
+  if(!peer&&!smoke&&!data.bridge?.configured&&!dialog.open)await settings.open("setup");
   let updating=false;
   setInterval(async()=>{
     if(updating||$("#panel").inert||dialog.open||menuOpen()||document.documentElement.dataset.drag||document.hidden||["query","file-filter"].includes(document.activeElement?.id))return;
@@ -682,6 +684,8 @@ async function start(){
 }
 window.addEventListener("unhandledrejection",e=>fail(e.reason));
 window.addEventListener("error",e=>fail(e.error||e.message));
+window.addEventListener("webagy-setup-page",e=>{settings.open(e.detail).catch(fail);});
+window.addEventListener("webagy-setup-connection",e=>{hide();action(e.detail.act,e.detail.value).catch(fail);});
 start().catch(fail);
 
 

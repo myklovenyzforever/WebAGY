@@ -24,7 +24,9 @@ from .store import Store, now, js, flag, one, set_flag
 LOOP="127.0.0.1"
 PORT=17843
 METRICS=17844
-BINARY=DATA/"bin"/"cloudflared-2026.12.2.exe"
+BUNDLED=ROOT/"runtime"/"bin"
+BINARY_ROOT=BUNDLED if (BUNDLED/"cloudflared-2026.12.2.exe").is_file() else DATA/"bin"
+BINARY=BINARY_ROOT/"cloudflared-2026.12.2.exe"
 SHA256="6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264"
 STATUS=DATA/"online.json"
 STOP=DATA/"disconnect.request"
@@ -143,7 +145,7 @@ def stop(base=DATA):
 
 def protected_process():
     import win32crypt,win32job,win32api
-    require(not linked(BINARY.parent.lstat()) and BINARY.resolve().parent==DATA/"bin",
+    require(not linked(BINARY.parent.lstat()) and BINARY.resolve().parent==BINARY_ROOT,
             "BIN","隧道程序路径异常")
     require(hashlib.sha256(read_regular(BINARY,80*1024*1024)).hexdigest()==SHA256,
             "BIN","隧道程序校验失败")

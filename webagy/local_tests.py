@@ -263,7 +263,7 @@ def prepare(stage,kind):
     rt.mkdir()
     if kind=="python":
         base=local_path(Path(sys.executable)).parent
-        for name in ["python.exe","python312.dll","python3.dll","vcruntime140.dll","vcruntime140_1.dll"]:
+        for name in ["python.exe",f"python3{sys.version_info.minor}.dll","python3.dll","vcruntime140.dll","vcruntime140_1.dll"]:
             shutil.copyfile(local_path(base/name),rt/name)
         for sub in ("DLLs","Lib"):
             shutil.copytree(local_path(base/sub),rt/sub,ignore=only_runtime)
@@ -279,7 +279,7 @@ def prepare(stage,kind):
 def engines():
     result=[]
     if os.name!="nt" or C.sizeof(P)!=8:return result
-    if sys.version_info[:2]==(3,12) and (Path(sys.executable).parent/"python.exe").is_file():
+    if sys.version_info[:2] in ((3,12),(3,13)) and (Path(sys.executable).parent/"python.exe").is_file():
         result.append("python")
     if node_exe():result.append("node")
     return result

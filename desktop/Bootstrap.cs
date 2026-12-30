@@ -8,16 +8,27 @@ using System.Windows.Forms;
 
 internal static class Paths {
     public static readonly string Root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
-    public static readonly string WV = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+    static readonly string Runtime=Path.Combine(Root,"runtime");
+    public static readonly string WV = Directory.Exists(Runtime) ? Path.Combine(Runtime,"webview") :
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
         @"Microsoft Office\root\Office16\ADDINS\Microsoft Power Query for Excel Integrated\bin");
-    public static readonly string Python = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        @"Programs\Python\Python312\python.exe");
+    public static readonly string Python = ResolvePython();
+    static string ResolvePython() {
+        if (Directory.Exists(Runtime)) return Path.Combine(Runtime,@"python\python.exe");
+        // Source-only test harnesses copy the host without the distribution.
+        var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var preferred = Path.Combine(root,@"Programs\Python\Python313\python.exe");
+        return File.Exists(preferred) ? preferred : Path.Combine(root,@"Programs\Python\Python312\python.exe");
+    }
     public static string Local(bool smoke) { return Path.Combine(Root, smoke ? @"out\desktop-test" : "local"); }
 
     public static ProcessStartInfo Backend(string mod, string args) {
-        if (!File.Exists(Python)) throw new FileNotFoundException("未找到本机 Python 3.12");
+        if (!File.Exists(Python)) throw new FileNotFoundException("未找到工作台 Python，请重新运行安装程序或完整解压便携包");
         var p = new ProcessStartInfo(Python, "-B -X utf8 -u -m webagy." + mod + " " + args);
         p.WorkingDirectory = Root;
+        p.EnvironmentVariables.Remove("PYTHONPATH");
+        p.EnvironmentVariables.Remove("PYTHONHOME");
+        p.EnvironmentVariables["PYTHONNOUSERSITE"]="1";
         p.UseShellExecute = false;
         p.CreateNoWindow = true;
         p.RedirectStandardInput = p.RedirectStandardOutput = p.RedirectStandardError = true;
@@ -119,7 +130,7 @@ public static class Bootstrap {
             Directory.CreateDirectory(Paths.Local(true));
             File.WriteAllText(Path.Combine(Paths.Local(true),"error.txt"),ex.ToString());
         } else {
-            MessageBox.Show("WebAGY 无法继续。请检查本机 WebView2 和 Python 环境。\n\n" +
+            MessageBox.Show("WebAGY 无法继续。请重新运行安装器，或完整解压便携包后启动 WebAGY.exe。\n\n" +
                 ex.GetBaseException().Message, "WebAGY", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }

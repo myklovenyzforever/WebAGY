@@ -73,8 +73,9 @@ def server(store, origin, *, site=None, files=None):
     s = factory(**opts,name="WebAGY",title="WebAGY",description=description,
                   website_url=site+"/" if site else None,icons=icons,
                   instructions=instructions,version=__version__,log_level="WARNING")
-    def tool(title, write=False, external=False, idempotent=True):
+    def tool(title, write=False, external=False, idempotent=True, description=None):
         return s.tool(title=title, structured_output=False,
+                      description=description,
                       annotations=types.ToolAnnotations(title=title,readOnlyHint=not write,
                       destructiveHint=write,idempotentHint=idempotent,openWorldHint=external))
 
@@ -152,18 +153,17 @@ def server(store, origin, *, site=None, files=None):
         """Propose 1-12 exact edits. Empty old creates a file. Local grants may auto-apply to this copy only. In loop mode, each valid patch runs offline WASI unittest and returns the log, including failures. No original writes."""
         return await asyncio.to_thread(invoke,"propose_patch",locals())
 
-    @tool("修改已授权项目并运行本机隔离测试",write=True,external=True)
+    @tool("修改已授权项目并运行本机隔离测试",write=True,external=True,
+          description="Project mode only. Apply 1-12 exact source replacements (empty old creates a file).\n        Run the locally pinned tests and optional pinned entry in AppContainer. On pass publish staged files to the\n        real authorized directory. Failures remain staged. close_on_pass ends writing on success.")
     async def apply_project_patch(work_ref:str,checkpoint_ref:str,request_key:str,reason:str,
                                   edits:list[Replacement],close_on_pass:bool=False):
-        """Project mode only. Apply 1-12 exact source replacements (empty old creates a file).
-        Run the locally pinned tests and optional pinned entry in AppContainer. On pass publish staged files to the
-        real authorized directory. Failures remain staged. close_on_pass ends writing on success."""
+        """Project mode only. Apply 1-12 exact source replacements (empty old creates a file). Run the locally pinned tests and optional pinned entry in AppContainer. On pass publish staged files to the real authorized directory. Failures remain staged. close_on_pass ends writing on success."""
         return await asyncio.to_thread(invoke,"apply_project_patch",locals())
 
-    @tool("复测已授权项目",write=True,external=True)
+    @tool("复测已授权项目",write=True,external=True,
+          description="Project mode only. Run the pinned native tests and optional pinned program in Windows AppContainer, save and return\n        diagnostics. No disk publish. close_on_pass ends writes only if the tested version is on disk.")
     async def run_project_tests(work_ref:str,checkpoint_ref:str,request_key:str,close_on_pass:bool=False):
-        """Project mode only. Run the pinned native tests and optional pinned program in Windows AppContainer, save and return
-        diagnostics. No disk publish. close_on_pass ends writes only if the tested version is on disk."""
+        """Project mode only. Run the pinned native tests and optional pinned program in Windows AppContainer, save and return diagnostics. No disk publish. close_on_pass ends writes only if the tested version is on disk."""
         return await asyncio.to_thread(invoke,"run_project_tests",locals())
 
     @tool("申请容器测试",write=True)
